@@ -381,112 +381,125 @@ Item {
     }
 
     function connectSignals(client) {
-        function onInteractiveMoveResizeStarted() {
-            Utils.log("Interactive move/resize started for client " + client.resourceClass.toString());
-            if (client.resizeable && checkFilter(client)) {
-                if (client.move && checkFilter(client)) {
-                    cachedClientArea = clientArea;
-                    if (config.fadeWindowsWhileMoving) {
-                        for (let i = 0; i < Workspace.stackingOrder.length; i++) {
-                            const client = Workspace.stackingOrder[i];
-                            client.previousOpacity = client.opacity;
-                            if (client.move || !client.normalWindow)
-                                continue;
+        if (!checkFilter(client))
+            return;
 
-                            client.opacity = 0.5;
+        Utils.log("Connecting signals for client " + client.resourceClass.toString());
+        windowConnections.createObject(root, {
+            client: client
+        });
+    }
+
+    // Disconnect window signals when the script is unloaded, even if the window survives.
+    Component {
+        id: windowConnections
+
+        Connections {
+            required property var client
+
+            target: client
+
+            function onClosed() {
+                destroy();
+            }
+
+            function onInteractiveMoveResizeStarted() {
+                Utils.log("Interactive move/resize started for client " + client.resourceClass.toString());
+                if (client.resizeable && checkFilter(client)) {
+                    if (client.move && checkFilter(client)) {
+                        cachedClientArea = clientArea;
+                        if (config.fadeWindowsWhileMoving) {
+                            for (let i = 0; i < Workspace.stackingOrder.length; i++) {
+                                const client = Workspace.stackingOrder[i];
+                                client.previousOpacity = client.opacity;
+                                if (client.move || !client.normalWindow)
+                                    continue;
+
+                                client.opacity = 0.5;
+                            }
                         }
+                        if (config.rememberWindowGeometries && client.zone != -1) {
+                            if (client.oldGeometry) {
+                                const geometry = client.oldGeometry;
+                                const zone = config.layouts[client.layout].zones[client.zone];
+                                const zoneCenterX = (zone.x + zone.width / 2) / 100 * cachedClientArea.width + cachedClientArea.x;
+                                const zoneX = ((zone.x / 100) * cachedClientArea.width + cachedClientArea.x);
+                                const newGeometry = Qt.rect(Math.round(Workspace.cursorPos.x - geometry.width / 2), Math.round(client.frameGeometry.y), Math.round(geometry.width), Math.round(geometry.height));
+                                client.frameGeometry = newGeometry;
+                            }
+                        }
+                        moving = true;
+                        moved = false;
+                        resizing = false;
+                        Utils.log("Move start " + client.resourceClass.toString());
+                        mainDialog.show();
                     }
-                    if (config.rememberWindowGeometries && client.zone != -1) {
-                        if (client.oldGeometry) {
-                            const geometry = client.oldGeometry;
-                            const zone = config.layouts[client.layout].zones[client.zone];
-                            const zoneCenterX = (zone.x + zone.width / 2) / 100 * cachedClientArea.width + cachedClientArea.x;
-                            const zoneX = ((zone.x / 100) * cachedClientArea.width + cachedClientArea.x);
-                            const newGeometry = Qt.rect(Math.round(Workspace.cursorPos.x - geometry.width / 2), Math.round(client.frameGeometry.y), Math.round(geometry.width), Math.round(geometry.height));
+                    if (client.resize) {
+                        moving = false;
+                        moved = false;
+                        resizing = true;
+                    }
+                }
+            }
+
+            function onInteractiveMoveResizeStepped() {
+                if (client.resizeable) {
+                    if (moving && checkFilter(client))
+                        moved = true;
+                }
+            }
+
+            function onInteractiveMoveResizeFinished() {
+                Utils.log("Interactive move/resize finished for client " + client.resourceClass.toString());
+                if (config.fadeWindowsWhileMoving) {
+                    for (let i = 0; i < Workspace.stackingOrder.length; i++) {
+                        const client = Workspace.stackingOrder[i];
+                        client.opacity = client.previousOpacity || 1;
+                    }
+                }
+                if (moving) {
+                    Utils.log("Move end " + client.resourceClass.toString());
+                    if (moved) {
+                        if (mainDialog.visible)
+                            moveClientToZone(client, highlightedZone);
+                        else
+                            saveClientProperties(client, -1);
+                    }
+                    mainDialog.hide();
+                } else if (resizing) {
+                    matchZone(client);
+                    Utils.log("Resizing end: Matched client " + client.resourceClass.toString() + " to layout.zone " + client.layout + " " + client.zone);
+                    saveClientProperties(client, client.zone);
+                }
+                moving = false;
+                moved = false;
+                resizing = false;
+            }
+
+            // fix from https://github.com/gerritdevriese/kzones/pull/25
+            function onFullScreenChanged() {
+                Utils.log("Client fullscreen: " + client.resourceClass.toString() + " (fullscreen " + client.fullScreen + ")");
+                if (client.fullScreen == true) {
+                    Utils.log("onFullscreenChanged: Client zone: " + client.zone + " layout: " + client.layout);
+                    if (client.zone != -1 && client.layout != -1) {
+                        //check if fullscreen is enabled for layout or for zone
+                        const layout = config.layouts[client.layout];
+                        const zone = layout.zones[client.zone];
+                        Utils.log("Layout.fullscreen: " + layout.fullscreen + " Zone.fullscreen: " + zone.fullscreen);
+                        if (layout.fullscreen == true || zone.fullscreen == true) {
+                            const currentZones = repeaterLayout.itemAt(client.layout);
+                            const zoneItem = currentZones.repeater.itemAt(client.zone);
+                            const itemGlobal = zoneItem.mapToGlobal(Qt.point(0, 0));
+                            const newGeometry = Qt.rect(Math.round(itemGlobal.x), Math.round(itemGlobal.y), Math.round(zoneItem.width), Math.round(zoneItem.height));
+                            Utils.log("Fullscreen client " + client.resourceClass.toString() + " to zone " + client.zone + " with geometry " + JSON.stringify(newGeometry));
+                            client.setMaximize(false, false);
                             client.frameGeometry = newGeometry;
                         }
                     }
-                    moving = true;
-                    moved = false;
-                    resizing = false;
-                    Utils.log("Move start " + client.resourceClass.toString());
-                    mainDialog.show();
-                }
-                if (client.resize) {
-                    moving = false;
-                    moved = false;
-                    resizing = true;
-                }
-            }
-        }
-
-        function onInteractiveMoveResizeStepped() {
-            if (client.resizeable) {
-                if (moving && checkFilter(client))
-                    moved = true;
-
-            }
-        }
-
-        function onInteractiveMoveResizeFinished() {
-            Utils.log("Interactive move/resize finished for client " + client.resourceClass.toString());
-            if (config.fadeWindowsWhileMoving) {
-                for (let i = 0; i < Workspace.stackingOrder.length; i++) {
-                    const client = Workspace.stackingOrder[i];
-                    client.opacity = client.previousOpacity || 1;
-                }
-            }
-            if (moving) {
-                Utils.log("Move end " + client.resourceClass.toString());
-                if (moved) {
-                    if (mainDialog.visible)
-                        moveClientToZone(client, highlightedZone);
-                    else
-                        saveClientProperties(client, -1);
                 }
                 mainDialog.hide();
-            } else if (resizing) {
-                matchZone(client);
-                Utils.log("Resizing end: Matched client " + client.resourceClass.toString() + " to layout.zone " + client.layout + " " + client.zone);
-                saveClientProperties(client, client.zone);
             }
-            moving = false;
-            moved = false;
-            resizing = false;
         }
-
-        // fix from https://github.com/gerritdevriese/kzones/pull/25
-        function onFullScreenChanged() {
-            Utils.log("Client fullscreen: " + client.resourceClass.toString() + " (fullscreen " + client.fullScreen + ")");
-            if (client.fullScreen == true) {
-                Utils.log("onFullscreenChanged: Client zone: " + client.zone + " layout: " + client.layout);
-                if (client.zone != -1 && client.layout != -1) {
-                    //check if fullscreen is enabled for layout or for zone
-                    const layout = config.layouts[client.layout];
-                    const zone = layout.zones[client.zone];
-                    Utils.log("Layout.fullscreen: " + layout.fullscreen + " Zone.fullscreen: " + zone.fullscreen);
-                    if (layout.fullscreen == true || zone.fullscreen == true) {
-                        const currentZones = repeaterLayout.itemAt(client.layout);
-                        const zoneItem = currentZones.repeater.itemAt(client.zone);
-                        const itemGlobal = zoneItem.mapToGlobal(Qt.point(0, 0));
-                        const newGeometry = Qt.rect(Math.round(itemGlobal.x), Math.round(itemGlobal.y), Math.round(zoneItem.width), Math.round(zoneItem.height));
-                        Utils.log("Fullscreen client " + client.resourceClass.toString() + " to zone " + client.zone + " with geometry " + JSON.stringify(newGeometry));
-                        client.setMaximize(false, false);
-                        client.frameGeometry = newGeometry;
-                    }
-                }
-            }
-            mainDialog.hide();
-        }
-
-        if (!checkFilter(client))
-            return ;
-
-        Utils.log("Connecting signals for client " + client.resourceClass.toString());
-        client.onInteractiveMoveResizeStarted.connect(onInteractiveMoveResizeStarted);
-        client.onInteractiveMoveResizeStepped.connect(onInteractiveMoveResizeStepped);
-        client.onInteractiveMoveResizeFinished.connect(onInteractiveMoveResizeFinished);
-        client.onFullScreenChanged.connect(onFullScreenChanged);
     }
 
     Component.onCompleted: {
