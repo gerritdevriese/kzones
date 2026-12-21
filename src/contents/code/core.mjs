@@ -1,3 +1,5 @@
+import { fallbackLayouts, resolveLayouts } from "./layouts.mjs";
+
 export let KWin = null;
 export let Workspace = null;
 export let QML = {};
@@ -21,33 +23,41 @@ export function registerQMLComponent(name, component) {
 export function loadConfig() {
   console.log("KZones: Loading config...");
 
-  const defaultLayouts = [
-    {
-      name: "Priority Grid",
-      padding: 0,
-      zones: [
-        { x: 0, y: 0, height: 100, width: 25 },
-        { x: 25, y: 0, height: 100, width: 50 },
-        { x: 75, y: 0, height: 100, width: 25 },
-      ],
-    },
-    {
-      name: "Quadrant Grid",
-      zones: [
-        { x: 0, y: 0, height: 50, width: 50 },
-        { x: 0, y: 50, height: 50, width: 50 },
-        { x: 50, y: 50, height: 50, width: 50 },
-        { x: 50, y: 0, height: 50, width: 50 },
-      ],
-    },
-  ];
+  const useCustomLayouts = KWin.readConfig("useCustomLayouts", true);
+  const presetPadding = KWin.readConfig("presetPadding", 0);
+  const enabledPresets = {
+    priorityGrid: KWin.readConfig("presetPriorityGrid", true),
+    quadrantGrid: KWin.readConfig("presetQuadrantGrid", true),
+    columns: KWin.readConfig("presetColumns", false),
+    thirds: KWin.readConfig("presetThirds", false),
+    halves: KWin.readConfig("presetHalves", false),
+    ultrawide: KWin.readConfig("presetUltrawide", false),
+  };
 
+  // Custom JSON stays the default so saved layouts keep working.
+  // Turning the group off switches to the preset toggles and leaves the JSON stored.
   let layouts;
-  try {
-    layouts = JSON.parse(KWin.readConfig("layoutsJson", JSON.stringify(defaultLayouts)));
-  } catch (e) {
-    // TODO: Notify user about invalid config and using defaults instead
-    layouts = defaultLayouts;
+  if (!useCustomLayouts) {
+    layouts = resolveLayouts({
+      useCustomLayouts: false,
+      customLayouts: null,
+      enabledPresets,
+      presetPadding,
+    });
+  } else {
+    try {
+      const customLayouts = JSON.parse(KWin.readConfig("layoutsJson", JSON.stringify(fallbackLayouts())));
+      layouts = resolveLayouts({
+        useCustomLayouts: true,
+        customLayouts,
+        enabledPresets,
+        presetPadding,
+      });
+    } catch (e) {
+      // TODO: Notify user about invalid config and using defaults instead
+      console.error("KZones: Invalid layouts JSON, using the built-in default layouts.", e);
+      layouts = fallbackLayouts();
+    }
   }
 
   config.enableZoneSelector = KWin.readConfig("enableZoneSelector", true);
@@ -64,6 +74,7 @@ export function loadConfig() {
   config.showOsdMessages = KWin.readConfig("showOsdMessages", true);
   config.fadeWindowsWhileMoving = KWin.readConfig("fadeWindowsWhileMoving", false);
   config.autoSnapAllNew = KWin.readConfig("autoSnapAllNew", false);
+  config.useCustomLayouts = useCustomLayouts;
   config.layouts = layouts;
   config.filterMode = KWin.readConfig("filterMode", 0);
   config.filterList = KWin.readConfig("filterList", "");

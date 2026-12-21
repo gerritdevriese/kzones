@@ -133,7 +133,21 @@ Reduce the opacity of other windows while the active window is being moved.
 
 ### Layouts
 
-You can define your own layouts by modifying the JSON in the **Layouts** tab in the script settings, here are some examples to get you started:
+The **Layouts** tab can use built-in presets or custom JSON. Both paths produce the same layout list, so the zone overlay, the zone selector, edge snapping, and the layout shortcut keep working either way.
+
+- **Presets.** Turn on the layouts you want. They are used in the order shown on the page. Padding applies to every preset layout. If every preset is off, KZones falls back to Priority Grid and Quadrant Grid.
+- **Custom JSON.** *Use custom JSON* is on by default, including for existing setups, so a saved layout is left as it is. Turn it off to switch to the presets. Turning it back on restores the JSON you already wrote. Per-zone applications, colors, and indicators are only available in the editor.
+
+| Preset | Zones |
+| --- | --- |
+| Priority Grid | columns 25% / 50% / 25% |
+| Quadrant Grid | four equal zones |
+| Columns | four equal columns |
+| Thirds | three equal columns |
+| Halves | left / right |
+| Ultrawide | columns 20% / 60% / 20% |
+
+You can still define your own layouts in the editor. Here are some examples to get you started:
 
 #### Examples
 

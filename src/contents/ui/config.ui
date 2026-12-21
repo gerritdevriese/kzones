@@ -354,15 +354,140 @@
             <attribute name="title">
               <string>Layouts</string>
             </attribute>
-            <layout class="QVBoxLayout" name="verticalLayout_2">
+            <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,1">
               <item>
-                <widget class="QGroupBox" name="groupBox_layouts">
+                <widget class="QGroupBox" name="groupBox_presets">
                   <property name="title">
-                    <string>Layouts</string>
+                    <string>Presets</string>
                   </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_6">
+                  <layout class="QVBoxLayout" name="verticalLayout_presets">
+                    <item>
+                      <widget class="QLabel" name="label_presetsExplanation">
+                        <property name="text">
+                          <string>Turn layouts on or off. Enabled presets are used, in this order, when Use custom JSON is turned off. If none are on, Priority Grid and Quadrant Grid are used. Cycle them with the layout shortcut.</string>
+                        </property>
+                        <property name="wordWrap">
+                          <bool>true</bool>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <layout class="QFormLayout" name="formLayout_presetPadding">
+                        <item row="0" column="0">
+                          <widget class="QLabel" name="label_presetPadding">
+                            <property name="text">
+                              <string>Padding</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="0" column="1">
+                          <widget class="QSpinBox" name="kcfg_presetPadding">
+                            <property name="sizePolicy">
+                              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                                <horstretch>0</horstretch>
+                                <verstretch>0</verstretch>
+                              </sizepolicy>
+                            </property>
+                            <property name="toolTip">
+                              <string>Space between the window and the zone, applied to every preset layout</string>
+                            </property>
+                            <property name="suffix">
+                              <string> px</string>
+                            </property>
+                            <property name="minimum">
+                              <number>0</number>
+                            </property>
+                            <property name="maximum">
+                              <number>128</number>
+                            </property>
+                            <property name="value">
+                              <number>0</number>
+                            </property>
+                          </widget>
+                        </item>
+                      </layout>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetPriorityGrid">
+                        <property name="text">
+                          <string>Priority Grid (25% / 50% / 25%)</string>
+                        </property>
+                        <property name="checked">
+                          <bool>true</bool>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetQuadrantGrid">
+                        <property name="text">
+                          <string>Quadrant Grid (four equal zones)</string>
+                        </property>
+                        <property name="checked">
+                          <bool>true</bool>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetColumns">
+                        <property name="text">
+                          <string>Columns (four equal columns)</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetThirds">
+                        <property name="text">
+                          <string>Thirds (three equal columns)</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetHalves">
+                        <property name="text">
+                          <string>Halves (left / right)</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QCheckBox" name="kcfg_presetUltrawide">
+                        <property name="text">
+                          <string>Ultrawide (20% / 60% / 20%)</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_useCustomLayouts">
+                  <property name="title">
+                    <string>Use custom JSON</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>true</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_customLayouts">
+                    <item>
+                      <widget class="QLabel" name="label_customLayoutsExplanation">
+                        <property name="text">
+                          <string>The editor replaces the preset toggles above. Use it for per-zone applications, colors, indicators, and other options the presets do not cover. Turning this off keeps your JSON and switches to the presets.</string>
+                        </property>
+                        <property name="wordWrap">
+                          <bool>true</bool>
+                        </property>
+                      </widget>
+                    </item>
                     <item>
                       <widget class="QPlainTextEdit" name="kcfg_layoutsJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>220</height>
+                          </size>
+                        </property>
                         <property name="plainText">
                           <string>[ { &quot;name&quot;: &quot;Priority Grid&quot;, &quot;padding&quot;: 0, &quot;zones&quot;: [ { &quot;x&quot;: 0, &quot;y&quot;: 0, &quot;height&quot;: 100, &quot;width&quot;: 25 }, { &quot;x&quot;: 25, &quot;y&quot;: 0, &quot;height&quot;: 100, &quot;width&quot;: 50 }, { &quot;x&quot;: 75, &quot;y&quot;: 0, &quot;height&quot;: 100, &quot;width&quot;: 25 } ] }, { &quot;name&quot;: &quot;Quadrant Grid&quot;, &quot;zones&quot;: [ { &quot;x&quot;: 0, &quot;y&quot;: 0, &quot;height&quot;: 50, &quot;width&quot;: 50 }, { &quot;x&quot;: 0, &quot;y&quot;: 50, &quot;height&quot;: 50, &quot;width&quot;: 50 }, { &quot;x&quot;: 50, &quot;y&quot;: 50, &quot;height&quot;: 50, &quot;width&quot;: 50 }, { &quot;x&quot;: 50, &quot;y&quot;: 0, &quot;height&quot;: 50, &quot;width&quot;: 50 } ] } ]</string>
                         </property>
