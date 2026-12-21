@@ -1,4 +1,4 @@
-import { fallbackLayouts, resolveLayouts } from "./layouts.mjs";
+import { fallbackLayouts, presetCatalog, resolveLayouts, templateLayout } from "./layouts.mjs";
 
 export let KWin = null;
 export let Workspace = null;
@@ -20,45 +20,27 @@ export function registerQMLComponent(name, component) {
   }
 }
 
+function readLayoutJson(key, fallback) {
+  try {
+    return JSON.parse(KWin.readConfig(key, JSON.stringify(fallback)));
+  } catch (e) {
+    // TODO: Notify user about invalid config and using defaults instead
+    console.error(`KZones: Invalid JSON in ${key}.`, e);
+    return null;
+  }
+}
+
 export function loadConfig() {
   console.log("KZones: Loading config...");
 
   const useCustomLayouts = KWin.readConfig("useCustomLayouts", true);
-  const presetPadding = KWin.readConfig("presetPadding", 0);
-  const enabledPresets = {
-    priorityGrid: KWin.readConfig("presetPriorityGrid", true),
-    quadrantGrid: KWin.readConfig("presetQuadrantGrid", true),
-    columns: KWin.readConfig("presetColumns", false),
-    thirds: KWin.readConfig("presetThirds", false),
-    halves: KWin.readConfig("presetHalves", false),
-    ultrawide: KWin.readConfig("presetUltrawide", false),
-  };
-
-  // Custom JSON stays the default so saved layouts keep working.
-  // Turning the group off switches to the preset toggles and leaves the JSON stored.
-  let layouts;
-  if (!useCustomLayouts) {
-    layouts = resolveLayouts({
-      useCustomLayouts: false,
-      customLayouts: null,
-      enabledPresets,
-      presetPadding,
-    });
-  } else {
-    try {
-      const customLayouts = JSON.parse(KWin.readConfig("layoutsJson", JSON.stringify(fallbackLayouts())));
-      layouts = resolveLayouts({
-        useCustomLayouts: true,
-        customLayouts,
-        enabledPresets,
-        presetPadding,
-      });
-    } catch (e) {
-      // TODO: Notify user about invalid config and using defaults instead
-      console.error("KZones: Invalid layouts JSON, using the built-in default layouts.", e);
-      layouts = fallbackLayouts();
-    }
-  }
+  const presets = presetCatalog.map((preset) => ({
+    id: preset.id,
+    enabled: KWin.readConfig(preset.configKey, false),
+    value: readLayoutJson(preset.jsonKey, templateLayout(preset.id)),
+  }));
+  const customLayouts = useCustomLayouts ? readLayoutJson("layoutsJson", fallbackLayouts()) : null;
+  const layouts = resolveLayouts({ useCustomLayouts, customLayouts, presets });
 
   config.enableZoneSelector = KWin.readConfig("enableZoneSelector", true);
   config.zoneSelectorTriggerDistance = KWin.readConfig("zoneSelectorTriggerDistance", 1);

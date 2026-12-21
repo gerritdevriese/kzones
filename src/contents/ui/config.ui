@@ -354,17 +354,33 @@
             <attribute name="title">
               <string>Layouts</string>
             </attribute>
-            <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,1">
+            <layout class="QVBoxLayout" name="verticalLayout_2">
               <item>
-                <widget class="QGroupBox" name="groupBox_presets">
-                  <property name="title">
-                    <string>Presets</string>
+                <widget class="QLabel" name="label_layoutsExplanation">
+                  <property name="text">
+                    <string>Check a group to include that layout. Edit its JSON while it is checked. Unchecking keeps what you wrote and leaves it out of the cycle. Checked groups are combined in the order shown. If none are checked, Priority Grid and Quadrant Grid are used.</string>
                   </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_presets">
+                  <property name="wordWrap">
+                    <bool>true</bool>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetPriorityGrid">
+                  <property name="title">
+                    <string>Priority Grid</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetPriorityGrid">
                     <item>
-                      <widget class="QLabel" name="label_presetsExplanation">
+                      <widget class="QLabel" name="label_presetPriorityGrid">
                         <property name="text">
-                          <string>Turn layouts on or off. Enabled presets are used, in this order, when Use custom JSON is turned off. If none are on, Priority Grid and Quadrant Grid are used. Cycle them with the layout shortcut.</string>
+                          <string>Columns 25% / 50% / 25%. Edit this layout while the group is checked.</string>
                         </property>
                         <property name="wordWrap">
                           <bool>true</bool>
@@ -372,86 +388,349 @@
                       </widget>
                     </item>
                     <item>
-                      <layout class="QFormLayout" name="formLayout_presetPadding">
-                        <item row="0" column="0">
-                          <widget class="QLabel" name="label_presetPadding">
-                            <property name="text">
-                              <string>Padding</string>
-                            </property>
-                          </widget>
-                        </item>
-                        <item row="0" column="1">
-                          <widget class="QSpinBox" name="kcfg_presetPadding">
-                            <property name="sizePolicy">
-                              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                                <horstretch>0</horstretch>
-                                <verstretch>0</verstretch>
-                              </sizepolicy>
-                            </property>
-                            <property name="toolTip">
-                              <string>Space between the window and the zone, applied to every preset layout</string>
-                            </property>
-                            <property name="suffix">
-                              <string> px</string>
-                            </property>
-                            <property name="minimum">
-                              <number>0</number>
-                            </property>
-                            <property name="maximum">
-                              <number>128</number>
-                            </property>
-                            <property name="value">
-                              <number>0</number>
-                            </property>
-                          </widget>
-                        </item>
-                      </layout>
-                    </item>
-                    <item>
-                      <widget class="QCheckBox" name="kcfg_presetPriorityGrid">
-                        <property name="text">
-                          <string>Priority Grid (25% / 50% / 25%)</string>
+                      <widget class="QPlainTextEdit" name="kcfg_presetPriorityGridJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
                         </property>
-                        <property name="checked">
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Priority Grid&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        },
+        {
+            &quot;x&quot;: 25,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 50
+        },
+        {
+            &quot;x&quot;: 75,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        }
+    ]
+}</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetQuadrantGrid">
+                  <property name="title">
+                    <string>Quadrant Grid</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetQuadrantGrid">
+                    <item>
+                      <widget class="QLabel" name="label_presetQuadrantGrid">
+                        <property name="text">
+                          <string>Four equal zones. Edit this layout while the group is checked.</string>
+                        </property>
+                        <property name="wordWrap">
                           <bool>true</bool>
                         </property>
                       </widget>
                     </item>
                     <item>
-                      <widget class="QCheckBox" name="kcfg_presetQuadrantGrid">
-                        <property name="text">
-                          <string>Quadrant Grid (four equal zones)</string>
+                      <widget class="QPlainTextEdit" name="kcfg_presetQuadrantGridJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
                         </property>
-                        <property name="checked">
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Quadrant Grid&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 50,
+            &quot;width&quot;: 50
+        },
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 50,
+            &quot;height&quot;: 50,
+            &quot;width&quot;: 50
+        },
+        {
+            &quot;x&quot;: 50,
+            &quot;y&quot;: 50,
+            &quot;height&quot;: 50,
+            &quot;width&quot;: 50
+        },
+        {
+            &quot;x&quot;: 50,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 50,
+            &quot;width&quot;: 50
+        }
+    ]
+}</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetColumns">
+                  <property name="title">
+                    <string>Columns</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetColumns">
+                    <item>
+                      <widget class="QLabel" name="label_presetColumns">
+                        <property name="text">
+                          <string>Four equal columns. Edit this layout while the group is checked.</string>
+                        </property>
+                        <property name="wordWrap">
                           <bool>true</bool>
                         </property>
                       </widget>
                     </item>
                     <item>
-                      <widget class="QCheckBox" name="kcfg_presetColumns">
+                      <widget class="QPlainTextEdit" name="kcfg_presetColumnsJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
+                        </property>
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Columns&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        },
+        {
+            &quot;x&quot;: 25,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        },
+        {
+            &quot;x&quot;: 50,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        },
+        {
+            &quot;x&quot;: 75,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 25
+        }
+    ]
+}</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetThirds">
+                  <property name="title">
+                    <string>Thirds</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetThirds">
+                    <item>
+                      <widget class="QLabel" name="label_presetThirds">
                         <property name="text">
-                          <string>Columns (four equal columns)</string>
+                          <string>Three equal columns. Edit this layout while the group is checked.</string>
+                        </property>
+                        <property name="wordWrap">
+                          <bool>true</bool>
                         </property>
                       </widget>
                     </item>
                     <item>
-                      <widget class="QCheckBox" name="kcfg_presetThirds">
+                      <widget class="QPlainTextEdit" name="kcfg_presetThirdsJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
+                        </property>
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Thirds&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 33.333333333333336
+        },
+        {
+            &quot;x&quot;: 33.333333333333336,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 33.333333333333336
+        },
+        {
+            &quot;x&quot;: 66.66666666666667,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 33.33333333333333
+        }
+    ]
+}</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetHalves">
+                  <property name="title">
+                    <string>Halves</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetHalves">
+                    <item>
+                      <widget class="QLabel" name="label_presetHalves">
                         <property name="text">
-                          <string>Thirds (three equal columns)</string>
+                          <string>Left / right. Edit this layout while the group is checked.</string>
+                        </property>
+                        <property name="wordWrap">
+                          <bool>true</bool>
                         </property>
                       </widget>
                     </item>
                     <item>
-                      <widget class="QCheckBox" name="kcfg_presetHalves">
+                      <widget class="QPlainTextEdit" name="kcfg_presetHalvesJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
+                        </property>
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Halves&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 50
+        },
+        {
+            &quot;x&quot;: 50,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 50
+        }
+    ]
+}</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </widget>
+              </item>
+              <item>
+                <widget class="QGroupBox" name="kcfg_presetUltrawide">
+                  <property name="title">
+                    <string>Ultrawide</string>
+                  </property>
+                  <property name="checkable">
+                    <bool>true</bool>
+                  </property>
+                  <property name="checked">
+                    <bool>false</bool>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_presetUltrawide">
+                    <item>
+                      <widget class="QLabel" name="label_presetUltrawide">
                         <property name="text">
-                          <string>Halves (left / right)</string>
+                          <string>Columns 20% / 60% / 20%. Edit this layout while the group is checked.</string>
+                        </property>
+                        <property name="wordWrap">
+                          <bool>true</bool>
                         </property>
                       </widget>
                     </item>
                     <item>
-                      <widget class="QCheckBox" name="kcfg_presetUltrawide">
-                        <property name="text">
-                          <string>Ultrawide (20% / 60% / 20%)</string>
+                      <widget class="QPlainTextEdit" name="kcfg_presetUltrawideJson">
+                        <property name="minimumSize">
+                          <size>
+                            <width>0</width>
+                            <height>96</height>
+                          </size>
+                        </property>
+                        <property name="plainText">
+                          <string>{
+    &quot;name&quot;: &quot;Ultrawide&quot;,
+    &quot;padding&quot;: 0,
+    &quot;zones&quot;: [
+        {
+            &quot;x&quot;: 0,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 20
+        },
+        {
+            &quot;x&quot;: 20,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 60
+        },
+        {
+            &quot;x&quot;: 80,
+            &quot;y&quot;: 0,
+            &quot;height&quot;: 100,
+            &quot;width&quot;: 20
+        }
+    ]
+}</string>
                         </property>
                       </widget>
                     </item>
@@ -461,7 +740,7 @@
               <item>
                 <widget class="QGroupBox" name="kcfg_useCustomLayouts">
                   <property name="title">
-                    <string>Use custom JSON</string>
+                    <string>Custom JSON</string>
                   </property>
                   <property name="checkable">
                     <bool>true</bool>
@@ -473,7 +752,7 @@
                     <item>
                       <widget class="QLabel" name="label_customLayoutsExplanation">
                         <property name="text">
-                          <string>The editor replaces the preset toggles above. Use it for per-zone applications, colors, indicators, and other options the presets do not cover. Turning this off keeps your JSON and switches to the presets.</string>
+                          <string>Extra layouts, including per-zone applications, colors, and indicators. Unchecking keeps this JSON and leaves it out.</string>
                         </property>
                         <property name="wordWrap">
                           <bool>true</bool>

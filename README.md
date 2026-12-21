@@ -133,10 +133,11 @@ Reduce the opacity of other windows while the active window is being moved.
 
 ### Layouts
 
-The **Layouts** tab can use built-in presets or custom JSON. Both paths produce the same layout list, so the zone overlay, the zone selector, edge snapping, and the layout shortcut keep working either way.
+The **Layouts** tab is a list of checkable groups. Each checked group is included, in the order shown, in the same layout list used by the zone overlay, the zone selector, edge snapping, and the layout shortcut.
 
-- **Presets.** Turn on the layouts you want. They are used in the order shown on the page. Padding applies to every preset layout. If every preset is off, KZones falls back to Priority Grid and Quadrant Grid.
-- **Custom JSON.** *Use custom JSON* is on by default, including for existing setups, so a saved layout is left as it is. Turn it off to switch to the presets. Turning it back on restores the JSON you already wrote. Per-zone applications, colors, and indicators are only available in the editor.
+- **Presets.** Priority Grid, Quadrant Grid, Columns, Thirds, Halves, and Ultrawide each have their own JSON. Check the group to include that layout, and edit the JSON while it is checked. Unchecking the group keeps what you wrote and leaves that layout out of the cycle. These groups start off, so an existing custom layout is left as it is.
+- **Custom JSON.** This group starts on. It holds any other layouts, including per-zone applications, colors, and indicators. Unchecking it keeps the JSON and leaves it out. Turn it off when you only want the preset groups.
+- If every group is off, KZones uses Priority Grid and Quadrant Grid.
 
 | Preset | Zones |
 | --- | --- |
